@@ -51,6 +51,11 @@
     table.ev .l { text-align: left; }
     table.ev td.win { color: #fff; font-weight: 700; }
     table.ev td.lose { color: var(--muted); }
+    .aws ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: .9rem; }
+    .aws li { margin: 3px 0; }
+    .aws b { color: var(--text); font-weight: 600; }
+    code { background: #0b1220; padding: 1px 5px; border-radius: 4px; font-size: .85em; }
+    .howto { color: var(--muted); font-size: .88rem; margin: -6px 0 12px; }
     .btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
     button { background: #1f6feb; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: .95rem; cursor: pointer; }
     button[data-lang="en"] { background: #2b3a57; }
@@ -79,6 +84,8 @@
     </label>
   </div>
 
+  <p class="howto">Pick a night and a departure time. Each row is a 20 km stretch, each column an hour of the night. 🚌 marks where your bus is at that hour.</p>
+
   <div id="out"></div>
 
   <section class="card" id="brief">
@@ -98,6 +105,18 @@
       <th class="l">Airport</th><th>Dense-fog nights</th><th>Kohra caught</th><th>Forecast visibility caught</th><th>Kohra false alarms</th>
     </tr></thead><tbody id="ev-rows"></tbody></table></div>
     <p class="muted">Kohra misses fewer fog nights, at the price of more false alarms. Most of those "false alarms" still had fog under 1 km, just not dense. Airport fog is not expressway fog, so this is a sanity check, not proof.</p>
+  </section>
+
+  <section class="card aws" id="aws">
+    <h2>Where AWS fits</h2>
+    <p class="muted">Running on: <b id="runtime">…</b></p>
+    <ul>
+      <li><b>AWS Lambda</b> (Python 3.13): serves this page and runs the fog engine on every request.</li>
+      <li><b>AWS SAM</b>: one template deploys everything; <code>sam local</code> runs the same code on a laptop.</li>
+      <li><b>Amazon DynamoDB</b>: caches each driver brief, so a repeat request is served from the table.</li>
+      <li><b>Amazon Polly</b> (Kajal, Hindi): reads the brief aloud. <b>Amazon S3</b> keeps the audio for 30 days.</li>
+      <li><b>Amazon Bedrock</b> (Nova Lite): may reword the brief, but only if every number survives the check.</li>
+    </ul>
   </section>
 
   <details>
@@ -253,6 +272,7 @@ async function loadEvidence() {
   }).join("");
 }
 
+fetch("/api/health").then((r) => r.json()).then((h) => { $("runtime").textContent = h.runtime; }).catch(() => {});
 init().catch((err) => { $("out").innerHTML = `<div class="error">${err.message}</div>`; });
 loadEvidence().catch(() => { $("evidence").hidden = true; });
 </script>

@@ -1,0 +1,20 @@
+# Build output
+.aws-sam/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and local config: never commit keys
+.env
+.env.*
+*.pem
+.aws/
+.claude/settings.local.json
+
+# Generated audio
+*.mp3
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

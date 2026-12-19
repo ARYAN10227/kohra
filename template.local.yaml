@@ -1,0 +1,39 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Kohra, local run. The same Lambda code as template.yaml, served by SAM CLI (sam local start-api)
+  with DynamoDB Local in Docker. Polly and Bedrock need a live AWS account, so the brief uses the
+  template text here. Start everything with: scripts/local_up.sh
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    Timeout: 30
+    MemorySize: 512
+
+Resources:
+  KohraFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Environment:
+        Variables:
+          TABLE_NAME: kohra-local
+          DYNAMODB_ENDPOINT: http://host.docker.internal:8000
+          AUDIO_BUCKET: ""
+          USE_BEDROCK: "false"
+          USE_POLLY: "false"
+          KOHRA_RUNTIME: "SAM CLI local + DynamoDB Local"
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            Path: /
+            Method: GET
+        Everything:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: GET

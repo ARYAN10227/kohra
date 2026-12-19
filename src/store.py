@@ -23,7 +23,14 @@ def table():
         return None
     import boto3
 
-    return boto3.resource("dynamodb", region_name=os.environ.get("AWS_REGION", "ap-south-1")).Table(name)
+    region = os.environ.get("AWS_REGION", "ap-south-1")
+    endpoint = os.environ.get("DYNAMODB_ENDPOINT")
+    if endpoint:  # DynamoDB Local: any credentials work, and nothing leaves this machine
+        res = boto3.resource("dynamodb", region_name=region, endpoint_url=endpoint,
+                             aws_access_key_id="local", aws_secret_access_key="local")
+    else:
+        res = boto3.resource("dynamodb", region_name=region)
+    return res.Table(name)
 
 
 def brief_key(route_id, mode, night, depart, lang, now=None):

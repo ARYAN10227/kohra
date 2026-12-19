@@ -130,13 +130,16 @@ def build_brief(mode, night, depart, lang):
         except Exception as exc:
             text, source, reason = brief.template(advice, lang), "template", f"Bedrock unavailable ({type(exc).__name__})"
     else:
-        text, source, reason = brief.template(advice, lang), "template", "Bedrock switched off"
+        text, source, reason = brief.template(advice, lang), "template", "Bedrock off in this copy"
 
     audio_key = None
-    try:
-        audio_key = store.save_audio(brief.speak(store.client("polly"), text, lang), text, lang)
-    except Exception as exc:
-        notes.append(f"Polly audio unavailable ({type(exc).__name__})")
+    if os.environ.get("USE_POLLY", "true") != "true":
+        notes.append("Voice off: Amazon Polly needs a live AWS account, and this copy runs locally")
+    else:
+        try:
+            audio_key = store.save_audio(brief.speak(store.client("polly"), text, lang), text, lang)
+        except Exception as exc:
+            notes.append(f"Polly audio unavailable ({type(exc).__name__})")
     item = {"text": text, "source": source, "lang": lang}
     if reason:
         item["reason"] = reason
@@ -160,7 +163,8 @@ def handler(event, context):
         if path in ("/", "/index.html"):
             return _response(200, _read(os.path.join(HERE, "static", "index.html")), "text/html")
         if path == "/api/health":
-            return _response(200, {"ok": True, "service": "kohra"})
+            return _response(200, {"ok": True, "service": "kohra",
+                                   "runtime": os.environ.get("KOHRA_RUNTIME", "AWS Lambda")})
         if path == "/api/evidence":
             return _response(200, json.loads(_read(os.path.join(FIXTURES, "evidence.json"))))
         if path == "/api/nights":

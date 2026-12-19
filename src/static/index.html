@@ -5,16 +5,177 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kohra: tonight's fog, stretch by stretch</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
-    main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
-    h1 { margin: 0 0 4px; font-size: 2rem; }
-    p.sub { margin: 0; color: #94a3b8; }
+    :root {
+      --bg: #0b1220; --panel: #121b2e; --line: #23304a; --text: #e6ebf5; --muted: #93a1bd;
+      --red: #e5484d; --amber: #f2a93b; --green: #2f6f4f; --unknown: #3a445a; --accent: #8ab4ff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; }
+    header h1 { margin: 0; font-size: 1.9rem; letter-spacing: .2px; }
+    header h1 span { color: var(--muted); font-weight: 400; font-size: 1.3rem; margin-left: 6px; }
+    header p { margin: 4px 0 0; color: var(--muted); max-width: 720px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; margin: 22px 0 16px; align-items: end; }
+    label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+    select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font-size: .95rem; min-width: 180px; }
+    .verdict { border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; border: 1px solid var(--line); background: var(--panel); }
+    .verdict .tag { display: inline-block; font-weight: 700; letter-spacing: 1px; padding: 3px 10px; border-radius: 6px; margin-bottom: 6px; }
+    .verdict.wait .tag { background: var(--red); color: #fff; }
+    .verdict.caution .tag { background: var(--amber); color: #1b1300; }
+    .verdict.go .tag { background: #3fa46a; color: #fff; }
+    .verdict p { margin: 4px 0; }
+    .verdict .next { color: var(--muted); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 18px; }
+    .gridwrap { overflow-x: auto; }
+    table { border-collapse: separate; border-spacing: 3px; min-width: 760px; width: 100%; }
+    th { font-weight: 500; color: var(--muted); font-size: .75rem; padding: 2px; text-align: center; }
+    th.stretch, td.stretch { text-align: left; white-space: nowrap; position: sticky; left: 0; background: var(--panel); z-index: 1; padding-right: 8px; }
+    td.stretch b { display: block; font-size: .9rem; }
+    td.stretch small { color: var(--muted); }
+    td.cell { height: 38px; min-width: 30px; border-radius: 5px; position: relative; cursor: default; }
+    td.red { background: var(--red); } td.amber { background: var(--amber); } td.green { background: var(--green); } td.unknown { background: var(--unknown); }
+    td.bus { outline: 3px solid #fff; outline-offset: -3px; }
+    td.bus::after { content: "🚌"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; }
+    td.event::before { content: "✕"; position: absolute; top: -2px; right: 2px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000; }
+    td.vis { color: var(--muted); font-size: .85rem; text-align: right; white-space: nowrap; padding-left: 8px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--muted); margin-top: 10px; }
+    .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+    .event-note { border-left: 3px solid var(--muted); padding: 6px 12px; color: var(--muted); margin: 0 0 18px; font-size: .9rem; }
+    .event-note a, details a { color: var(--accent); }
+    details { color: var(--muted); font-size: .9rem; }
+    details summary { cursor: pointer; color: var(--text); }
+    .error { background: #3a1517; border: 1px solid var(--red); padding: 12px; border-radius: 8px; }
+    .loading { opacity: .5; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Kohra</h1>
-    <p class="sub">Which stretch of the highway fogs over tonight, and when it is safe to leave. Delhi to Agra, Yamuna Expressway.</p>
-  </main>
+<main>
+  <header>
+    <h1>Kohra <span>कोहरा</span></h1>
+    <p>Which stretch of the Delhi → Agra Yamuna Expressway is likely to fog over tonight, hour by hour, and the earliest departure that avoids it.</p>
+  </header>
+
+  <div class="controls">
+    <label>Night
+      <select id="night"></select>
+    </label>
+    <label>Bus leaves Greater Noida at
+      <select id="depart"></select>
+    </label>
+  </div>
+
+  <div id="out"></div>
+
+  <details>
+    <summary>How Kohra decides</summary>
+    <p>Radiation fog forms on still winter nights when the air cools to its dew point. For each 20 km stretch and each hour, Kohra checks three forecast numbers: the gap between temperature and dew point, relative humidity, and wind.</p>
+    <p id="rule-text"></p>
+    <p>A bus is assumed to cruise at <span id="speed"></span> km/h when it is clear, to time when it reaches each stretch. The thresholds are Kohra's own, checked against last winter's observed fog at Delhi and Lucknow airports. They are not an official IMD rule. The forecast's own visibility figure is shown for comparison.</p>
+    <p>Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).</p>
+  </details>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const LEVEL_TEXT = { red: "Dense fog likely", amber: "Fog possible", green: "Clear", unknown: "No data" };
+const DEPARTURES = ["18:00","19:00","20:00","21:00","22:00","23:00","00:00","01:00","02:00","03:00","04:00","05:00","06:00","07:00","08:00","09:00"];
+
+function hhmm(iso) { return iso.slice(11, 16); }
+function kmRange(legs) { return `km ${legs[0].from_km}–${legs[legs.length - 1].to_km}`; }
+function names(legs) { return legs.map((l) => l.name).join(", "); }
+function fmtVis(m) { return m == null ? "–" : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`; }
+
+async function init() {
+  const res = await fetch("/api/nights");
+  const data = await res.json();
+  const night = $("night");
+  for (const [date, meta] of Object.entries(data.replays)) {
+    night.add(new Option(`Replay: ${meta.label}`, `replay:${date}`));
+  }
+  night.add(new Option(`Tonight (${data.tonight}), live forecast`, `live:${data.tonight}`));
+  for (const d of DEPARTURES) $("depart").add(new Option(d, d));
+  const params = new URLSearchParams(location.search);
+  if (params.get("night")) night.value = params.get("night");
+  $("depart").value = params.get("depart") || "22:00";
+  night.onchange = $("depart").onchange = load;
+  load();
+}
+
+async function load() {
+  const [mode, date] = $("night").value.split(":");
+  const depart = $("depart").value;
+  history.replaceState(null, "", `?night=${mode}:${date}&depart=${depart}`);
+  $("out").classList.add("loading");
+  try {
+    const res = await fetch(`/api/plan?mode=${mode}&night=${date}&depart=${encodeURIComponent(depart)}`);
+    const plan = await res.json();
+    if (!res.ok) throw new Error(plan.error || "request failed");
+    render(plan);
+  } catch (err) {
+    $("out").innerHTML = `<div class="error">Could not load this night: ${err.message}. Try a replay night.</div>`;
+  } finally {
+    $("out").classList.remove("loading");
+  }
+}
+
+function verdictHtml(plan) {
+  const a = plan.advice;
+  const tag = { wait: "WAIT", caution: "CAUTION", go: "GO" }[a.verdict];
+  let main;
+  if (a.verdict === "wait") {
+    const first = a.red[0], last = a.red[a.red.length - 1];
+    main = `Leaving at <b>${hhmm(a.departure)}</b>, the bus meets likely dense fog on <b>${kmRange(a.red)}</b> (${names(a.red)}), between about <b>${hhmm(first.arrive)}</b> and <b>${hhmm(last.arrive)}</b>.`;
+  } else if (a.verdict === "caution") {
+    main = a.amber.length
+      ? `Leaving at <b>${hhmm(a.departure)}</b>: no dense fog expected, but fog is possible on ${names(a.amber)}.`
+      : `Leaving at <b>${hhmm(a.departure)}</b>: part of the trip is outside the forecast window.`;
+  } else {
+    main = `Leaving at <b>${hhmm(a.departure)}</b>: no fog expected on any stretch.`;
+  }
+  const next = a.verdict === "wait"
+    ? (a.earliest_clear ? `Earliest departure with no dense-fog stretch: <b>${hhmm(a.earliest_clear)}</b>.` : "No fog-free departure in the next 16 hours.")
+    : "";
+  return `<div class="verdict ${a.verdict}"><span class="tag">${tag}</span><p>${main}</p><p class="next">${next}</p></div>`;
+}
+
+function render(plan) {
+  const busAt = {};
+  for (const leg of plan.advice.legs) busAt[leg.id] = leg.arrive.slice(0, 13) + ":00";
+  const ev = plan.event;
+  let html = verdictHtml(plan);
+  if (ev) html += `<p class="event-note">✕ ${ev.text} <a href="${ev.source}" target="_blank" rel="noopener">News report</a>. Shown to test the rule against a real night, nothing more.</p>`;
+  html += `<div class="card"><div class="gridwrap"><table><thead><tr><th class="stretch">Stretch</th>`;
+  for (const t of plan.hours) html += `<th>${t.slice(11, 13)}</th>`;
+  html += `<th title="The lowest visibility the weather model itself forecast for this stretch overnight">Forecast visibility<br>(lowest)</th></tr></thead><tbody>`;
+  for (const row of plan.rows) {
+    html += `<tr><td class="stretch"><b>${row.name}</b><small>km ${row.from_km}–${row.to_km}</small></td>`;
+    row.levels.forEach((lv, i) => {
+      const t = plan.hours[i];
+      const d = row.detail[i];
+      const cls = ["cell", lv];
+      if (busAt[row.id] === t) cls.push("bus");
+      if (ev && ev.stretch === row.id && ev.time === t) cls.push("event");
+      const tip = `${row.name} ${t.slice(11, 16)}: ${LEVEL_TEXT[lv]}` +
+        (d.spread == null ? "" : ` | temp − dew point ${d.spread}°C, humidity ${d.rh}%, wind ${d.wind} km/h, forecast visibility ${fmtVis(d.vis)}`);
+      html += `<td class="${cls.join(" ")}" title="${tip}"></td>`;
+    });
+    html += `<td class="vis">${fmtVis(row.forecast_min_vis_m)}</td></tr>`;
+  }
+  html += `</tbody></table></div>
+    <div class="legend">
+      <span><i style="background:var(--red)"></i>Dense fog likely</span>
+      <span><i style="background:var(--amber)"></i>Fog possible</span>
+      <span><i style="background:var(--green)"></i>Clear</span>
+      <span><i style="outline:2px solid #fff;outline-offset:-2px"></i>🚌 Where your bus is that hour</span>
+      ${ev ? "<span>✕ Reported crash</span>" : ""}
+    </div></div>`;
+  $("out").innerHTML = html;
+  const r = plan.rule;
+  $("rule-text").textContent = `Fog forms after ${r.trigger_hours} hours with temperature within ${r.trigger.spread}°C of the dew point, humidity at least ${r.trigger.rh}% and wind at most ${r.trigger.wind} km/h. It stays while the gap is under ${r.hold.spread}°C, humidity at least ${r.hold.rh}% and wind at most ${r.hold.wind} km/h. An hour that meets the second set but has no fog yet is amber.`;
+  $("speed").textContent = plan.route.cruise_kmph;
+}
+
+init().catch((err) => { $("out").innerHTML = `<div class="error">${err.message}</div>`; });
+</script>
 </body>
 </html>

@@ -9,7 +9,7 @@ __pycache__/
 .env.*
 *.pem
 .aws/
-.claude/settings.local.json
+.claude/
 
 # Generated audio
 *.mp3

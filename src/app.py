@@ -4,7 +4,9 @@ import datetime as dt
 import json
 import os
 
+import brief
 import fog
+import store
 import weather
 from route import CRUISE_KMPH, ROUTE_ID, ROUTE_KM, ROUTE_NAME, STRETCHES
 
@@ -102,6 +104,55 @@ def build_plan(mode, night, depart):
     }
 
 
+def build_brief(mode, night, depart, lang):
+    """Brief text (Bedrock-worded or template), Polly audio in S3, cached in DynamoDB."""
+    if lang not in ("hi", "en"):
+        raise BadRequest("lang must be hi or en")
+    key = store.brief_key(ROUTE_ID, mode, night, depart, lang)
+    notes = []
+    cached = None
+    try:
+        cached = store.get_brief(key)
+    except Exception as exc:
+        notes.append(f"DynamoDB unavailable ({type(exc).__name__})")
+    if cached:
+        return {
+            "text": cached["text"], "source": cached["source"], "reason": cached.get("reason"),
+            "audio_url": store.audio_url(cached.get("audio_key")), "lang": lang,
+            "served_from": "DynamoDB cache", "notes": notes,
+        }
+
+    advice = build_plan(mode, night, depart)["advice"]
+    if os.environ.get("USE_BEDROCK", "false") == "true":
+        try:
+            bedrock = store.client("bedrock-runtime")
+            text, source, reason = brief.word_with_bedrock(bedrock, os.environ["BEDROCK_MODEL_ID"], advice, lang)
+        except Exception as exc:
+            text, source, reason = brief.template(advice, lang), "template", f"Bedrock unavailable ({type(exc).__name__})"
+    else:
+        text, source, reason = brief.template(advice, lang), "template", "Bedrock switched off"
+
+    audio_key = None
+    try:
+        audio_key = store.save_audio(brief.speak(store.client("polly"), text, lang), text, lang)
+    except Exception as exc:
+        notes.append(f"Polly audio unavailable ({type(exc).__name__})")
+    item = {"text": text, "source": source, "lang": lang}
+    if reason:
+        item["reason"] = reason
+    if audio_key:
+        item["audio_key"] = audio_key
+    saved = False
+    try:
+        saved = store.put_brief(key, item)
+    except Exception as exc:
+        notes.append(f"DynamoDB unavailable ({type(exc).__name__})")
+    return {
+        "text": text, "source": source, "reason": reason, "audio_url": store.audio_url(audio_key),
+        "lang": lang, "served_from": "generated now", "saved": saved, "notes": notes,
+    }
+
+
 def handler(event, context):
     path = event.get("rawPath", "/")
     q = event.get("queryStringParameters") or {}
@@ -120,6 +171,12 @@ def handler(event, context):
                 raise BadRequest("mode must be replay or live")
             night = q.get("night") or (tonight() if mode == "live" else "2025-12-15")
             return _response(200, build_plan(mode, night, q.get("depart", "22:00")))
+        if path == "/api/brief":
+            mode = q.get("mode", "replay")
+            if mode not in ("replay", "live"):
+                raise BadRequest("mode must be replay or live")
+            night = q.get("night") or (tonight() if mode == "live" else "2025-12-15")
+            return _response(200, build_brief(mode, night, q.get("depart", "22:00"), q.get("lang", "hi")))
         return _response(404, {"error": "not found", "path": path})
     except BadRequest as exc:
         return _response(400, {"error": str(exc)})

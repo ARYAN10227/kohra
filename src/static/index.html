@@ -51,6 +51,14 @@
     table.ev .l { text-align: left; }
     table.ev td.win { color: #fff; font-weight: 700; }
     table.ev td.lose { color: var(--muted); }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+    button { background: #1f6feb; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: .95rem; cursor: pointer; }
+    button[data-lang="en"] { background: #2b3a57; }
+    button:disabled { opacity: .5; cursor: wait; }
+    .brief-text { font-size: 1.1rem; line-height: 1.6; margin: 10px 0 6px; }
+    .badge { display: inline-block; font-size: .78rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 6px; }
+    .badge.ai { border-color: #6e56cf; color: #c4b5fd; }
+    audio { width: 100%; margin-top: 8px; }
     .error { background: #3a1517; border: 1px solid var(--red); padding: 12px; border-radius: 8px; }
     .loading { opacity: .5; }
   </style>
@@ -72,6 +80,16 @@
   </div>
 
   <div id="out"></div>
+
+  <section class="card" id="brief">
+    <h2>Driver brief</h2>
+    <p class="muted">A short spoken message for the driver, built from the advice above.</p>
+    <div class="btns">
+      <button data-lang="hi">▶ सुनें (हिन्दी)</button>
+      <button data-lang="en">▶ Listen (English)</button>
+    </div>
+    <div id="brief-out"></div>
+  </section>
 
   <section class="card" id="evidence">
     <h2>Does the rule work? Last winter, checked against real fog</h2>
@@ -97,6 +115,7 @@ const LEVEL_TEXT = { red: "Dense fog likely", amber: "Fog possible", green: "Cle
 const DEPARTURES = ["18:00","19:00","20:00","21:00","22:00","23:00","00:00","01:00","02:00","03:00","04:00","05:00","06:00","07:00","08:00","09:00"];
 
 function hhmm(iso) { return iso.slice(11, 16); }
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
 function kmRange(legs) { return `km ${legs[0].from_km}–${legs[legs.length - 1].to_km}`; }
 function names(legs) { return legs.map((l) => l.name).join(", "); }
 function fmtVis(m) { return m == null ? "–" : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`; }
@@ -121,6 +140,7 @@ async function load() {
   const [mode, date] = $("night").value.split(":");
   const depart = $("depart").value;
   history.replaceState(null, "", `?night=${mode}:${date}&depart=${depart}`);
+  $("brief-out").innerHTML = "";
   $("out").classList.add("loading");
   try {
     const res = await fetch(`/api/plan?mode=${mode}&night=${date}&depart=${encodeURIComponent(depart)}`);
@@ -190,6 +210,35 @@ function render(plan) {
   $("rule-text").textContent = `Fog forms after ${r.trigger_hours} hours with temperature within ${r.trigger.spread}°C of the dew point, humidity at least ${r.trigger.rh}% and wind at most ${r.trigger.wind} km/h. It stays while the gap is under ${r.hold.spread}°C, humidity at least ${r.hold.rh}% and wind at most ${r.hold.wind} km/h. An hour that meets the second set but has no fog yet is amber.`;
   $("speed").textContent = plan.route.cruise_kmph;
 }
+
+async function loadBrief(lang) {
+  const [mode, date] = $("night").value.split(":");
+  const depart = $("depart").value;
+  const buttons = document.querySelectorAll("#brief button");
+  buttons.forEach((b) => (b.disabled = true));
+  $("brief-out").innerHTML = `<p class="muted">Preparing the brief…</p>`;
+  try {
+    const res = await fetch(`/api/brief?mode=${mode}&night=${date}&depart=${encodeURIComponent(depart)}&lang=${lang}`);
+    const b = await res.json();
+    if (!res.ok) throw new Error(b.error || "request failed");
+    const who = b.source === "bedrock"
+      ? `<span class="badge ai">Worded by Amazon Bedrock (Nova Lite), every number checked against the engine</span>`
+      : `<span class="badge">Template${b.reason ? `: ${esc(b.reason)}` : ""}</span>`;
+    const voice = b.audio_url ? `<span class="badge">Voice: Amazon Polly (Kajal)</span>` : "";
+    const from = b.served_from === "DynamoDB cache"
+      ? `<span class="badge">Served from DynamoDB cache</span>`
+      : `<span class="badge">Generated now${b.saved ? ", saved to DynamoDB" : ""}</span>`;
+    const notes = (b.notes || []).map((n) => `<span class="badge">${esc(n)}</span>`).join("");
+    $("brief-out").innerHTML = `<p class="brief-text" lang="${lang}">${esc(b.text)}</p>${who}${voice}${from}${notes}` +
+      (b.audio_url ? `<audio controls autoplay src="${b.audio_url}"></audio>` : "");
+  } catch (err) {
+    $("brief-out").innerHTML = `<div class="error">Could not make the brief: ${err.message}</div>`;
+  } finally {
+    buttons.forEach((b) => (b.disabled = false));
+  }
+}
+
+document.querySelectorAll("#brief button").forEach((b) => (b.onclick = () => loadBrief(b.dataset.lang)));
 
 async function loadEvidence() {
   const ev = await (await fetch("/api/evidence")).json();

@@ -44,6 +44,13 @@
     .event-note a, details a { color: var(--accent); }
     details { color: var(--muted); font-size: .9rem; }
     details summary { cursor: pointer; color: var(--text); }
+    h2 { font-size: 1.05rem; margin: 2px 0 6px; }
+    .muted { color: var(--muted); font-size: .88rem; margin: 6px 0; }
+    table.ev { min-width: 560px; border-spacing: 0; }
+    table.ev th, table.ev td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: center; font-size: .92rem; }
+    table.ev .l { text-align: left; }
+    table.ev td.win { color: #fff; font-weight: 700; }
+    table.ev td.lose { color: var(--muted); }
     .error { background: #3a1517; border: 1px solid var(--red); padding: 12px; border-radius: 8px; }
     .loading { opacity: .5; }
   </style>
@@ -65,6 +72,15 @@
   </div>
 
   <div id="out"></div>
+
+  <section class="card" id="evidence">
+    <h2>Does the rule work? Last winter, checked against real fog</h2>
+    <p class="muted">Kohra's rule and the weather model's own visibility forecast, both scored against fog actually reported at two airports (visibility under <span id="ev-dense"></span> m, IMD's "dense fog"), <span id="ev-period"></span>.</p>
+    <div class="gridwrap"><table class="ev"><thead><tr>
+      <th class="l">Airport</th><th>Dense-fog nights</th><th>Kohra caught</th><th>Forecast visibility caught</th><th>Kohra false alarms</th>
+    </tr></thead><tbody id="ev-rows"></tbody></table></div>
+    <p class="muted">Kohra misses fewer fog nights, at the price of more false alarms. Most of those "false alarms" still had fog under 1 km, just not dense. Airport fog is not expressway fog, so this is a sanity check, not proof.</p>
+  </section>
 
   <details>
     <summary>How Kohra decides</summary>
@@ -175,7 +191,21 @@ function render(plan) {
   $("speed").textContent = plan.route.cruise_kmph;
 }
 
+async function loadEvidence() {
+  const ev = await (await fetch("/api/evidence")).json();
+  $("ev-dense").textContent = ev.dense_fog_m;
+  $("ev-period").textContent = "1 Dec 2025 to 14 Feb 2026";
+  $("ev-rows").innerHTML = ev.stations.map((s) => {
+    const k = s.kohra, m = s.forecast_visibility;
+    return `<tr><td class="l">${s.name}</td><td>${s.dense_fog_nights} of ${s.nights}</td>
+      <td class="win">${k.hit} of ${s.dense_fog_nights}</td>
+      <td class="lose">${m.hit} of ${s.dense_fog_nights}</td>
+      <td>${k.false_alarm} <span class="muted">(${s.false_alarms_with_fog_under_1km} still had fog under 1 km)</span></td></tr>`;
+  }).join("");
+}
+
 init().catch((err) => { $("out").innerHTML = `<div class="error">${err.message}</div>`; });
+loadEvidence().catch(() => { $("evidence").hidden = true; });
 </script>
 </body>
 </html>

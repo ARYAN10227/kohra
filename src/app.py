@@ -110,6 +110,8 @@ def handler(event, context):
             return _response(200, _read(os.path.join(HERE, "static", "index.html")), "text/html")
         if path == "/api/health":
             return _response(200, {"ok": True, "service": "kohra"})
+        if path == "/api/evidence":
+            return _response(200, json.loads(_read(os.path.join(FIXTURES, "evidence.json"))))
         if path == "/api/nights":
             return _response(200, {"replays": _nights(), "tonight": tonight()})
         if path == "/api/plan":

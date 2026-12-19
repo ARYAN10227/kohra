@@ -1,0 +1,61 @@
+{
+ "period": "2025-12-01 to 2026-02-14 (nights)",
+ "dense_fog_m": 200,
+ "rule": {
+  "trigger": {
+   "spread": 1.0,
+   "rh": 90,
+   "wind": 8
+  },
+  "hold": {
+   "spread": 2.0,
+   "rh": 85,
+   "wind": 12
+  },
+  "trigger_hours": 2
+ },
+ "sources": {
+  "observed": "Airport METAR visibility via Iowa Environmental Mesonet (mesonet.agron.iastate.edu)",
+  "forecast": "Open-Meteo Historical Forecast API (best_match)"
+ },
+ "stations": [
+  {
+   "code": "VIDP",
+   "name": "Delhi (IGI airport)",
+   "nights": 76,
+   "dense_fog_nights": 21,
+   "kohra": {
+    "hit": 20,
+    "miss": 1,
+    "false_alarm": 18,
+    "correct_quiet": 37
+   },
+   "forecast_visibility": {
+    "hit": 12,
+    "miss": 9,
+    "false_alarm": 8,
+    "correct_quiet": 47
+   },
+   "false_alarms_with_fog_under_1km": 16
+  },
+  {
+   "code": "VILK",
+   "name": "Lucknow (Amausi airport)",
+   "nights": 76,
+   "dense_fog_nights": 24,
+   "kohra": {
+    "hit": 24,
+    "miss": 0,
+    "false_alarm": 28,
+    "correct_quiet": 24
+   },
+   "forecast_visibility": {
+    "hit": 16,
+    "miss": 8,
+    "false_alarm": 7,
+    "correct_quiet": 45
+   },
+   "false_alarms_with_fog_under_1km": 19
+  }
+ ]
+}

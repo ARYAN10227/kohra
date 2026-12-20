@@ -108,7 +108,7 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 | Claude Code (Anthropic) | Researched the event, past winners and data sources; proposed ideas; wrote the code, tests and docs under my direction; scripted the demo video's screen recording |
 | VoiceStudio (OmniVoice model) | Narration of the demo video: an AI clone of my own voice, from my own recording |
 
-What I did: chose the idea and the scope, made the calls when things broke (the AWS account, the local fallback, the deploy), ran and checked the app, and reviewed the demo video.
+What I did: I picked Kohra from the shortlist and kept it to one route and one screen. When my own AWS account was closed, I decided to keep building on the SAM CLI locally, then got a friend's AWS account and deployed the stack there. I ran and checked every version of the app, chose to narrate the video with a clone of my own voice, and reviewed the final cut before uploading.
 
 ## Credits and licences
 

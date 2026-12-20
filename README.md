@@ -4,7 +4,7 @@
 
 Built during **AWS × WeMakeDevs Winter Hacks, 17–20 Dec 2026**.
 
-**Live on AWS Lambda (Mumbai):** [open the live app](https://m3ilq77sgawgebi2map5z7ztua0etsog.lambda-url.ap-south-1.on.aws/) · **Demo video (2:44):** [https://youtu.be/9MKgp0rsIM8](https://youtu.be/9MKgp0rsIM8) · **Run it:** [deploy or run locally](#run-it)
+**Live on AWS Lambda (Mumbai):** [open the live app](https://m3ilq77sgawgebi2map5z7ztua0etsog.lambda-url.ap-south-1.on.aws/) · **Demo video (2:49):** [https://youtu.be/iR2gouQzdx8](https://youtu.be/iR2gouQzdx8) · **Run it:** [deploy or run locally](#run-it)
 
 ![Kohra on the night of the Mathura pile-up: a bus leaving at 22:00 runs into dense fog from Mathura to Agra, so the verdict is WAIT until 07:00](docs/screenshot.png)
 

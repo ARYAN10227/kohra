@@ -6,6 +6,8 @@ Built during **AWS × WeMakeDevs Winter Hacks, 17–20 Dec 2026**.
 
 **Demo video:** _link to add_ · **Run it:** [3 commands](#run-it)
 
+![Kohra on the night of the Mathura pile-up: a bus leaving at 22:00 runs into dense fog from Mathura to Agra, so the verdict is WAIT until 07:00](docs/screenshot.png)
+
 ## Judge this in 60 seconds
 
 - **The moment:** about 04:30 on 16 Dec 2025, buses and cars collided in dense fog near milestone 127 on the Yamuna Expressway (Baldev, Mathura). [13 people died.](https://www.thestatesman.com/india/yamuna-expressway-mathura-accident-bus-car-fire-fog-1503526362.html)
@@ -79,7 +81,7 @@ git clone https://github.com/ARYAN10227/kohra && cd kohra
 open http://127.0.0.1:3000
 ```
 
-Tests: `python3 -m unittest discover -s tests`. Rebuild the evidence: `python3 backtest/fetch_data.py && python3 backtest/run.py`.
+Tests: `python3 -m unittest discover -s tests`. Check any running copy end to end: `python3 scripts/check_live.py http://127.0.0.1:3000/`. Rebuild the evidence: `python3 backtest/fetch_data.py && python3 backtest/run.py`.
 Cloud deploy, with a working AWS account: `sam deploy` (region ap-south-1).
 
 ## Built during the hackathon vs. pre-existing
@@ -90,9 +92,9 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 
 | Tool | Used for |
 |---|---|
-| Claude Code (Anthropic, Claude Opus) | Researching the event, past winners and data sources; drafting and writing code, tests and this README with me |
+| Claude Code (Anthropic) | Researched the event, past winners and data sources; proposed ideas; wrote the code, tests and docs under my direction |
 
-What I did: chose the problem and the idea, made every product and scope decision, checked the data and the results, ran and tested the app, recorded and narrated the video. _(Edit this list to match what you did.)_
+What I did: chose the idea and the scope, made the calls when things broke (the AWS account, the local fallback), ran and checked the app, and recorded and narrated the demo video myself.
 
 ## Credits and licences
 

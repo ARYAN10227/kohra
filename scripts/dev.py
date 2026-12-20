@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 os.environ.setdefault("KOHRA_RUNTIME", "plain Python dev server (no AWS)")
+os.environ.setdefault("USE_POLLY", "false")
 
 import app  # noqa: E402
 

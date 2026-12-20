@@ -13,7 +13,12 @@ def client(name):
         import boto3  # in the Lambda runtime; not needed for local dev or tests
 
         region = os.environ.get("AWS_REGION", "ap-south-1")
-        _clients[name] = boto3.client(name, region_name=region)
+        if name == "s3":
+            # Regional endpoint: presigned audio links for a new bucket fail on the global one.
+            _clients[name] = boto3.client(name, region_name=region,
+                                          endpoint_url=f"https://s3.{region}.amazonaws.com")
+        else:
+            _clients[name] = boto3.client(name, region_name=region)
     return _clients[name]
 
 

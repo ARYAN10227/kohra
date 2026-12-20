@@ -4,7 +4,7 @@
 
 Built during **AWS × WeMakeDevs Winter Hacks, 17–20 Dec 2026**.
 
-**Demo video:** _link to add_ · **Run it:** [3 commands](#run-it)
+**Demo video (2:44):** [https://youtu.be/9MKgp0rsIM8](https://youtu.be/9MKgp0rsIM8) · **Run it:** [3 commands](#run-it)
 
 ![Kohra on the night of the Mathura pile-up: a bus leaving at 22:00 runs into dense fog from Mathura to Agra, so the verdict is WAIT until 07:00](docs/screenshot.png)
 

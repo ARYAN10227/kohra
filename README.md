@@ -92,9 +92,10 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 
 | Tool | Used for |
 |---|---|
-| Claude Code (Anthropic) | Researched the event, past winners and data sources; proposed ideas; wrote the code, tests and docs under my direction |
+| Claude Code (Anthropic) | Researched the event, past winners and data sources; proposed ideas; wrote the code, tests and docs under my direction; scripted the demo video's screen recording |
+| macOS text-to-speech (voice "Aman") | Narration of the demo video |
 
-What I did: chose the idea and the scope, made the calls when things broke (the AWS account, the local fallback), ran and checked the app, and recorded and narrated the demo video myself.
+What I did: chose the idea and the scope, made the calls when things broke (the AWS account, the local fallback), ran and checked the app, and reviewed the demo video.
 
 ## Credits and licences
 

@@ -4,7 +4,7 @@
 
 Built during **AWS × WeMakeDevs Winter Hacks, 17–20 Dec 2026**.
 
-**Demo video (2:44):** [https://youtu.be/9MKgp0rsIM8](https://youtu.be/9MKgp0rsIM8) · **Run it:** [3 commands](#run-it)
+**Live on AWS Lambda (Mumbai):** [open the live app](https://m3ilq77sgawgebi2map5z7ztua0etsog.lambda-url.ap-south-1.on.aws/) · **Demo video (2:44):** [https://youtu.be/9MKgp0rsIM8](https://youtu.be/9MKgp0rsIM8) · **Run it:** [deploy or run locally](#run-it)
 
 ![Kohra on the night of the Mathura pile-up: a bus leaving at 22:00 runs into dense fog from Mathura to Agra, so the verdict is WAIT until 07:00](docs/screenshot.png)
 
@@ -40,11 +40,11 @@ The driver brief starts as a fixed template in Hindi or English ([`src/brief.py`
 | AWS piece | What it does in Kohra | Where |
 |---|---|---|
 | **AWS Lambda** (Python 3.13, Function URL) | Serves the page and the API; runs the fog engine per request | [`src/app.py`](src/app.py) |
-| **AWS SAM** | One template for the cloud stack; `sam local` runs the same code locally | [`template.yaml`](template.yaml), [`template.local.yaml`](template.local.yaml) |
+| **AWS SAM** (CloudFormation stack `kohra`, ap-south-1) | One template deploys the whole stack; `sam local` runs the same code locally | [`template.yaml`](template.yaml), [`template.local.yaml`](template.local.yaml) |
 | **Amazon DynamoDB** | Caches each driver brief (`PK=ROUTE#DEL-AGR`, `SK=BRIEF#…`); repeat requests are served from the table | [`src/store.py`](src/store.py) |
 | **Amazon Polly** (Kajal, Hindi and Indian English) | Reads the brief aloud | [`src/brief.py`](src/brief.py) `speak()` |
 | **Amazon S3** | Keeps the audio, deleted after 30 days | [`src/store.py`](src/store.py) |
-| **Amazon Bedrock** (Nova Lite, `apac.` inference profile) | May reword the brief, behind the number check | [`src/brief.py`](src/brief.py) `word_with_bedrock()` |
+| **Amazon Bedrock** (Nova Lite, `apac.` inference profile) | May reword the brief, behind the number check. Wired in and permitted by the template, but the AWS account is not yet allowed to call Bedrock ("Operation not allowed"), so the live brief uses the template and says why | [`src/brief.py`](src/brief.py) `word_with_bedrock()` |
 
 ```mermaid
 flowchart LR
@@ -66,23 +66,34 @@ flowchart LR
 
 ## Known limits
 
-- **The AWS account problem, stated plainly.** My new AWS account's only project shows as Closed, and the account cannot create another one yet. So the demo runs the same Lambda code on **AWS SAM CLI (`sam local start-api`) with DynamoDB Local**. The cloud template is ready (`sam deploy`), but it was not deployed for the video. Polly and Bedrock need a live account, so in the local run the brief shows the template text with no voice, and the page says so.
+- **The AWS account, stated plainly.** My own new AWS account's only project shows as Closed, so Kohra is deployed with `sam deploy` on a friend's AWS account, in ap-south-1 (Mumbai). Lambda, the Function URL, DynamoDB, Polly and S3 all run live. **Bedrock is blocked for that account** (every model returns "Operation not allowed"), so the brief falls back to the checked template; the page shows that note under the brief.
+- The live stack stays up through judging and is then removed with `sam delete`.
 - False alarms are frequent (about half of Kohra's fog calls at the airports did not reach dense fog).
 - Fog at an airport is not fog on an expressway; the backtest is a sanity check.
 - Thresholds were tuned on one winter and two airports.
 
 ## Run it
 
-Needs Docker, AWS SAM CLI and the AWS CLI.
+**Live:** https://m3ilq77sgawgebi2map5z7ztua0etsog.lambda-url.ap-south-1.on.aws/
+
+**Deploy your own copy** (needs AWS SAM CLI and an AWS account with Polly; Bedrock is optional):
 
 ```bash
 git clone https://github.com/ARYAN10227/kohra && cd kohra
+sam build && sam deploy                      # stack "kohra" in ap-south-1; prints KohraUrl
+python3 scripts/check_live.py <KohraUrl>     # page, plan, brief, DynamoDB cache, Polly audio from S3
+```
+
+Without Bedrock access, deploy with `sam deploy --parameter-overrides UseBedrock=false`.
+
+**Run locally** (needs Docker, AWS SAM CLI and the AWS CLI; no AWS account):
+
+```bash
 ./scripts/local_up.sh          # DynamoDB Local + sam local start-api
 open http://127.0.0.1:3000
 ```
 
-Tests: `python3 -m unittest discover -s tests`. Check any running copy end to end: `python3 scripts/check_live.py http://127.0.0.1:3000/`. Rebuild the evidence: `python3 backtest/fetch_data.py && python3 backtest/run.py`.
-Cloud deploy, with a working AWS account: `sam deploy` (region ap-south-1).
+Tests: `python3 -m unittest discover -s tests`. Rebuild the evidence: `python3 backtest/fetch_data.py && python3 backtest/run.py`.
 
 ## Built during the hackathon vs. pre-existing
 
@@ -93,9 +104,9 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 | Tool | Used for |
 |---|---|
 | Claude Code (Anthropic) | Researched the event, past winners and data sources; proposed ideas; wrote the code, tests and docs under my direction; scripted the demo video's screen recording |
-| macOS text-to-speech (voice "Aman") | Narration of the demo video |
+| VoiceStudio (OmniVoice model) | Narration of the demo video: an AI clone of my own voice, from my own recording |
 
-What I did: chose the idea and the scope, made the calls when things broke (the AWS account, the local fallback), ran and checked the app, and reviewed the demo video.
+What I did: chose the idea and the scope, made the calls when things broke (the AWS account, the local fallback, the deploy), ran and checked the app, and reviewed the demo video.
 
 ## Credits and licences
 

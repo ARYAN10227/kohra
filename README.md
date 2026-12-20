@@ -105,10 +105,10 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 
 | Tool | Used for |
 |---|---|
-| Claude Code (Anthropic) | Researched the event, past winners and data sources; proposed ideas; wrote the code, tests and docs under my direction; scripted the demo video's screen recording |
+| Claude Code (Anthropic) | Research (the event, the data sources, how radiation fog forms); thinking through the idea; and the implementation — the code, tests and docs, written to my direction — plus the script for the demo video's screen recording |
 | VoiceStudio (OmniVoice model) | Narration of the demo video: an AI clone of my own voice, from my own recording |
 
-What I did: I picked Kohra from the shortlist and kept it to one route and one screen. When my own AWS account was closed, I decided to keep building on the SAM CLI locally, then got a friend's AWS account and deployed the stack there. I ran and checked every version of the app, chose to narrate the video with a clone of my own voice, and reviewed the final cut before uploading.
+**What I did.** The idea, the scope and every call that mattered were mine: one route, one screen, no feature creep. When my own AWS account turned out to be closed I kept building on the SAM CLI, then deployed to a friend's account in ap-south-1 myself and tested every version against the live URL. Claude Code researched and typed to my direction — a helping hand on a four-day clock, not the hand on the wheel.
 
 ## Credits and licences
 

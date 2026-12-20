@@ -68,7 +68,7 @@ flowchart LR
 
 ## Known limits
 
-- **The AWS account, stated plainly.** My own new AWS account's only project shows as Closed, so Kohra is deployed with `sam deploy` on a friend's AWS account, in ap-south-1 (Mumbai). Lambda, the Function URL, DynamoDB, Polly and S3 all run live. **Bedrock is blocked for that account** (every model returns "Operation not allowed"), so the brief falls back to the checked template; the page shows that note under the brief.
+- **The AWS account, stated plainly.** My own new AWS account's only project shows as Closed, so Kohra is deployed with `sam deploy` on Arka's account (see [Team](#team)), in ap-south-1 (Mumbai). Lambda, the Function URL, DynamoDB, Polly and S3 all run live. **Bedrock is blocked for that account** (every model returns "Operation not allowed"), so the brief falls back to the checked template; the page shows that note under the brief.
 - The live stack stays up through judging and is then removed with `sam delete`.
 - False alarms are frequent (about half of Kohra's fog calls at the airports did not reach dense fog).
 - Fog at an airport is not fog on an expressway; the backtest is a sanity check.

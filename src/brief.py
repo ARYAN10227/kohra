@@ -33,12 +33,13 @@ def template(advice, lang="hi"):
         km = f"{red[0]['from_km']}–{red[-1]['to_km']}"
         t1, t2 = _hhmm(red[0]["arrive"]), _hhmm(red[-1]["arrive"])
         if lang == "hi":
+            when = f"लगभग {t1} बजे" if t1 == t2 else f"लगभग {t1} से {t2} के बीच"
             text = (f"कोहरा चेतावनी। {dep} बजे निकलने पर {_names(red, lang)} के पास, किलोमीटर {km} पर, "
-                    f"लगभग {t1} से {t2} के बीच घना कोहरा मिलने की आशंका है।")
+                    f"{when} घना कोहरा मिलने की आशंका है।")
             text += f" बिना घने कोहरे के निकलने का सबसे पहला समय {clear} बजे है।" if clear else " अगले कुछ घंटों में कोहरा-मुक्त समय नहीं दिख रहा।"
         else:
-            text = (f"Fog warning. Leaving at {dep}, expect dense fog near {_names(red, lang)}, km {km}, "
-                    f"between about {t1} and {t2}.")
+            when = f"at about {t1}" if t1 == t2 else f"between about {t1} and {t2}"
+            text = f"Fog warning. Leaving at {dep}, expect dense fog near {_names(red, lang)}, km {km}, {when}."
             text += f" The earliest departure without dense fog is {clear}." if clear else " No fog-free departure in the next few hours."
     elif advice["verdict"] == "caution":
         if lang == "hi":
@@ -96,6 +97,15 @@ Message:
 {text}"""
 
 
+def bedrock_unavailable(exc):
+    """One plain reason for a Bedrock call that failed. An account that is not allowed to use
+    Bedrock answers AccessDeniedException or ValidationException "Operation not allowed"."""
+    name = type(exc).__name__
+    if name == "AccessDeniedException" or (name == "ValidationException" and "not allowed" in str(exc).lower()):
+        return f"Bedrock not enabled on this AWS account ({name})"
+    return f"Bedrock unavailable ({name})"
+
+
 def word_with_bedrock(client, model_id, advice, lang="hi"):
     """Ask Bedrock to reword the template. Returns (text, source, reason)."""
     base = template(advice, lang)
@@ -108,7 +118,7 @@ def word_with_bedrock(client, model_id, advice, lang="hi"):
         )
         text = resp["output"]["message"]["content"][0]["text"].strip()
     except Exception as exc:  # Bedrock blocked, throttled or slow: say so, use the template
-        return base, "template", f"Bedrock unavailable ({type(exc).__name__})"
+        return base, "template", bedrock_unavailable(exc)
     reason = check(text, advice, lang)
     if reason:
         return base, "template", f"Bedrock text rejected: {reason}"

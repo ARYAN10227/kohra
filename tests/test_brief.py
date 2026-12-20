@@ -36,6 +36,26 @@ class BriefTests(unittest.TestCase):
         for part in ["22:00", "मथुरा", "बलदेव", "आगरा", "100–165", "07:00"]:
             self.assertIn(part, text)
 
+    def test_one_foggy_stretch_gives_one_time_not_a_range(self):
+        advice = dict(self.wait)
+        advice["red"] = advice["red"][:1]
+        t = advice["red"][0]["arrive"][11:16]
+        en, hi = brief.template(advice, "en"), brief.template(advice, "hi")
+        self.assertIn(f"at about {t}.", en)
+        self.assertNotIn("between", en)
+        self.assertIn(f"लगभग {t} बजे घना", hi)
+        self.assertNotIn("के बीच", hi)
+
+    def test_several_foggy_stretches_give_a_range(self):
+        self.assertIn("between about 23:50 and 00:32", brief.template(self.wait, "en"))
+
+    def test_blocked_account_gets_one_plain_reason(self):
+        class AccessDeniedException(Exception): pass
+        class ValidationException(Exception): pass
+        for exc in (AccessDeniedException("no"), ValidationException("Operation not allowed")):
+            self.assertTrue(brief.bedrock_unavailable(exc).startswith("Bedrock not enabled on this AWS account"))
+        self.assertEqual(brief.bedrock_unavailable(TimeoutError()), "Bedrock unavailable (TimeoutError)")
+
     def test_template_passes_its_own_check(self):
         for lang in ("hi", "en"):
             self.assertIsNone(brief.check(brief.template(self.wait, lang), self.wait, lang))

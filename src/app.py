@@ -128,7 +128,7 @@ def build_brief(mode, night, depart, lang):
             bedrock = store.client("bedrock-runtime")
             text, source, reason = brief.word_with_bedrock(bedrock, os.environ["BEDROCK_MODEL_ID"], advice, lang)
         except Exception as exc:
-            text, source, reason = brief.template(advice, lang), "template", f"Bedrock unavailable ({type(exc).__name__})"
+            text, source, reason = brief.template(advice, lang), "template", brief.bedrock_unavailable(exc)
     else:
         text, source, reason = brief.template(advice, lang), "template", "Bedrock off in this copy"
 

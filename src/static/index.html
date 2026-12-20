@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kohra: tonight's fog, stretch by stretch</title>
+  <meta name="description" content="Which stretch of the Delhi–Agra Yamuna Expressway is likely to fog over tonight, hour by hour, and the earliest safe departure for the night bus.">
+  <meta property="og:title" content="Kohra (कोहरा): tonight's fog, stretch by stretch">
+  <meta property="og:description" content="Which stretch of the Delhi–Agra Yamuna Expressway is likely to fog over tonight, hour by hour, and the earliest safe departure for the night bus.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/ARYAN10227/kohra/main/docs/screenshot.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Crect x='5' y='8' width='22' height='4' rx='2' fill='%2393a1bd'/%3E%3Crect x='5' y='14' width='22' height='4' rx='2' fill='%23e5484d'/%3E%3Crect x='5' y='20' width='22' height='4' rx='2' fill='%2393a1bd'/%3E%3C/svg%3E">
   <style>
     :root {
       --bg: #0b1220; --panel: #121b2e; --line: #23304a; --text: #e6ebf5; --muted: #93a1bd;
@@ -66,6 +73,11 @@
     audio { width: 100%; margin-top: 8px; }
     .error { background: #3a1517; border: 1px solid var(--red); padding: 12px; border-radius: 8px; }
     .loading { opacity: .5; }
+    .placeholder { color: var(--muted); padding: 22px 18px; }
+    .scrollhint { display: none; color: var(--muted); font-size: .85rem; margin: 0 0 6px; }
+    @media (max-width: 820px) { .scrollhint { display: block; } }
+    footer { max-width: 1100px; margin: 0 auto; padding: 0 18px 40px; color: var(--muted); font-size: .9rem; }
+    footer a { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -86,7 +98,7 @@
 
   <p class="howto">Pick a night and a departure time. Each row is a 20 km stretch, each column an hour of the night. 🚌 marks where your bus is at that hour.</p>
 
-  <div id="out"></div>
+  <div id="out"><div class="card placeholder">Loading the forecast…</div></div>
 
   <section class="card" id="brief">
     <h2>Driver brief</h2>
@@ -115,11 +127,11 @@
       <li><b>AWS SAM</b>: one template deploys everything; <code>sam local</code> runs the same code on a laptop.</li>
       <li><b>Amazon DynamoDB</b>: caches each driver brief, so a repeat request is served from the table.</li>
       <li><b>Amazon Polly</b> (Kajal, Hindi): reads the brief aloud. <b>Amazon S3</b> keeps the audio for 30 days.</li>
-      <li><b>Amazon Bedrock</b> (Nova Lite): may reword the brief, but only if every number survives the check.</li>
+      <li><b>Amazon Bedrock</b> (Nova Lite): may reword the brief, but only if every number survives the check. If Bedrock is not available, the brief says so and the checked template is used.</li>
     </ul>
   </section>
 
-  <details>
+  <details id="how">
     <summary>How Kohra decides</summary>
     <p>Radiation fog forms on still winter nights when the air cools to its dew point. For each 20 km stretch and each hour, Kohra checks three forecast numbers: the gap between temperature and dew point, relative humidity, and wind.</p>
     <p id="rule-text"></p>
@@ -127,6 +139,12 @@
     <p>Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).</p>
   </details>
 </main>
+<footer>
+  Code: <a href="https://github.com/ARYAN10227/kohra" target="_blank" rel="noopener">github.com/ARYAN10227/kohra</a> ·
+  <a href="https://youtu.be/iR2gouQzdx8" target="_blank" rel="noopener">2:49 demo video</a> ·
+  <a href="#how">How Kohra decides</a> ·
+  Built for AWS × WeMakeDevs Winter Hacks 2026
+</footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -160,6 +178,9 @@ async function load() {
   const depart = $("depart").value;
   history.replaceState(null, "", `?night=${mode}:${date}&depart=${depart}`);
   $("brief-out").innerHTML = "";
+  if (!$("out").querySelector(".verdict")) {
+    $("out").innerHTML = `<div class="card placeholder">${mode === "live" ? "Loading tonight's live forecast…" : "Loading the forecast…"}</div>`;
+  }
   $("out").classList.add("loading");
   try {
     const res = await fetch(`/api/plan?mode=${mode}&night=${date}&depart=${encodeURIComponent(depart)}`);
@@ -179,7 +200,10 @@ function verdictHtml(plan) {
   let main;
   if (a.verdict === "wait") {
     const first = a.red[0], last = a.red[a.red.length - 1];
-    main = `Leaving at <b>${hhmm(a.departure)}</b>, the bus meets likely dense fog on <b>${kmRange(a.red)}</b> (${names(a.red)}), between about <b>${hhmm(first.arrive)}</b> and <b>${hhmm(last.arrive)}</b>.`;
+    const when = hhmm(first.arrive) === hhmm(last.arrive)
+      ? `at about <b>${hhmm(first.arrive)}</b>`
+      : `between about <b>${hhmm(first.arrive)}</b> and <b>${hhmm(last.arrive)}</b>`;
+    main = `Leaving at <b>${hhmm(a.departure)}</b>, the bus meets likely dense fog on <b>${kmRange(a.red)}</b> (${names(a.red)}), ${when}.`;
   } else if (a.verdict === "caution") {
     main = a.amber.length
       ? `Leaving at <b>${hhmm(a.departure)}</b>: no dense fog expected, but fog is possible on ${names(a.amber)}.`
@@ -199,7 +223,7 @@ function render(plan) {
   const ev = plan.event;
   let html = verdictHtml(plan);
   if (ev) html += `<p class="event-note">✕ ${ev.text} <a href="${ev.source}" target="_blank" rel="noopener">News report</a>. Shown to test the rule against a real night, nothing more.</p>`;
-  html += `<div class="card"><div class="gridwrap"><table><thead><tr><th class="stretch">Stretch</th>`;
+  html += `<div class="card"><p class="scrollhint">Swipe the grid sideways to see the whole night →</p><div class="gridwrap"><table><thead><tr><th class="stretch">Stretch</th>`;
   for (const t of plan.hours) html += `<th>${t.slice(11, 13)}</th>`;
   html += `<th title="The lowest visibility the weather model itself forecast for this stretch overnight">Forecast visibility<br>(lowest)</th></tr></thead><tbody>`;
   for (const row of plan.rows) {
@@ -275,6 +299,7 @@ async function loadEvidence() {
 fetch("/api/health").then((r) => r.json()).then((h) => { $("runtime").textContent = h.runtime; }).catch(() => {});
 init().catch((err) => { $("out").innerHTML = `<div class="error">${err.message}</div>`; });
 loadEvidence().catch(() => { $("evidence").hidden = true; });
+document.querySelector('footer a[href="#how"]').onclick = () => { $("how").open = true; };
 </script>
 </body>
 </html>

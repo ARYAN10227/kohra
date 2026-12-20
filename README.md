@@ -105,9 +105,11 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 
 Team Thor.
 
-- **Aryan Raj** ([@ARYAN10227](https://github.com/ARYAN10227)) — team lead. The idea and the scope, the fog rule, the backtest, the Lambda app and API, the Hindi and English driver brief, the tests, the SAM template and the deploy. All the commits here are his.
-- **Arka** — the AWS account Kohra runs on, and help getting the stack deployed to ap-south-1. Also a sounding board on what to cut.
-- **Akashdeep** — the demo video edit, testing the app, and the second voice on scope.
+- **Aryan Raj** ([@ARYAN10227](https://github.com/ARYAN10227)) — team lead. The idea and the scope, the fog rule, the backtest, the Lambda app and API, the Hindi and English driver brief, the tests, the SAM template and the deploy.
+- **Akash Deep** ([@akashdeep62992-star](https://github.com/akashdeep62992-star)) — the demo video edit, testing the app on desktop and phone, and a second voice on what to cut.
+- **Arka Prabha** ([@Arzentavis](https://github.com/Arzentavis)) — the AWS account Kohra runs on and help deploying the stack to ap-south-1, plus a second voice on scope.
+
+Every commit here is Aryan's. Akash's and Arka's work — the video, the testing, the AWS account and the deploy — doesn't leave commits behind.
 
 ## AI tools used
 
@@ -116,7 +118,7 @@ Team Thor.
 | Claude Code (Anthropic) | Research (the event, the data sources, how radiation fog forms); thinking through the idea; and the implementation — the code, tests and docs, written to my direction — plus the script for the demo video's screen recording |
 | VoiceStudio (OmniVoice model) | Narration of the demo video: an AI clone of my own voice, from my own recording |
 
-**What we did.** The idea, the scope and every engineering call were ours, not the AI's. I kept it to one route and one screen. When my own AWS account turned out to be closed I kept building on the SAM CLI, then deployed to Arka's account in ap-south-1 and tested every version against the live URL. Akashdeep cut the video and tested the app. Claude Code researched and typed to my direction — a helping hand on a four-day clock, not the hand on the wheel.
+**What we did.** The idea, the scope and every engineering call were ours, not the AI's. I kept it to one route and one screen. When my own AWS account turned out to be closed I kept building on the SAM CLI, then deployed to Arka's account in ap-south-1 and tested every version against the live URL. Akash cut the video down to 2:49 and tested the app with fresh eyes. Claude Code researched and typed to my direction — a helping hand on a four-day clock, not the hand on the wheel.
 
 ## Credits and licences
 
@@ -124,4 +126,4 @@ Team Thor.
 - Airport observations: [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) ASOS/AWOS archive.
 - Route geometry: [OSRM](https://project-osrm.org/) on [OpenStreetMap](https://www.openstreetmap.org/copyright) data (ODbL).
 - Fog categories: India Meteorological Department.
-- Code: [MIT](LICENSE). Built by team Thor: Aryan Raj ([@ARYAN10227](https://github.com/ARYAN10227)), Arka and Akashdeep.
+- Code: [MIT](LICENSE). Built by team Thor: Aryan Raj ([@ARYAN10227](https://github.com/ARYAN10227)), Akash Deep ([@akashdeep62992-star](https://github.com/akashdeep62992-star)) and Arka Prabha ([@Arzentavis](https://github.com/Arzentavis)).

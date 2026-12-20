@@ -101,6 +101,14 @@ Tests: `python3 -m unittest discover -s tests`. Rebuild the evidence: `python3 b
 
 Everything in this repo was written during the event (17–20 Dec 2026); see the commit history. Nothing was carried over from earlier projects. Used, not written: the Python standard library, boto3 (in the Lambda runtime), AWS SAM CLI and the DynamoDB Local image.
 
+## Team
+
+Team Thor.
+
+- **Aryan Raj** ([@ARYAN10227](https://github.com/ARYAN10227)) — team lead. The idea and the scope, the fog rule, the backtest, the Lambda app and API, the Hindi and English driver brief, the tests, the SAM template and the deploy. All the commits here are his.
+- **Arka** — the AWS account Kohra runs on, and help getting the stack deployed to ap-south-1. Also a sounding board on what to cut.
+- **Akashdeep** — the demo video edit, testing the app, and the second voice on scope.
+
 ## AI tools used
 
 | Tool | Used for |
@@ -108,7 +116,7 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 | Claude Code (Anthropic) | Research (the event, the data sources, how radiation fog forms); thinking through the idea; and the implementation — the code, tests and docs, written to my direction — plus the script for the demo video's screen recording |
 | VoiceStudio (OmniVoice model) | Narration of the demo video: an AI clone of my own voice, from my own recording |
 
-**What I did.** The idea, the scope and every call that mattered were mine: one route, one screen, no feature creep. When my own AWS account turned out to be closed I kept building on the SAM CLI, then deployed to a friend's account in ap-south-1 myself and tested every version against the live URL. Claude Code researched and typed to my direction — a helping hand on a four-day clock, not the hand on the wheel.
+**What we did.** The idea, the scope and every engineering call were ours, not the AI's. I kept it to one route and one screen. When my own AWS account turned out to be closed I kept building on the SAM CLI, then deployed to Arka's account in ap-south-1 and tested every version against the live URL. Akashdeep cut the video and tested the app. Claude Code researched and typed to my direction — a helping hand on a four-day clock, not the hand on the wheel.
 
 ## Credits and licences
 
@@ -116,4 +124,4 @@ Everything in this repo was written during the event (17–20 Dec 2026); see the
 - Airport observations: [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) ASOS/AWOS archive.
 - Route geometry: [OSRM](https://project-osrm.org/) on [OpenStreetMap](https://www.openstreetmap.org/copyright) data (ODbL).
 - Fog categories: India Meteorological Department.
-- Code: [MIT](LICENSE). Built by Aryan Raj ([@ARYAN10227](https://github.com/ARYAN10227)), team Thor.
+- Code: [MIT](LICENSE). Built by team Thor: Aryan Raj ([@ARYAN10227](https://github.com/ARYAN10227)), Arka and Akashdeep.
